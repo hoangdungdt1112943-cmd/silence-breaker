@@ -51,8 +51,34 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body>
 <div class="w" id="app"></div>
+<script src="config.js"></script>
 <script>
-(function(){if(window.claude)return;window.__demo=1;
+(function(){if(window.claude)return;
+const C=window.FIREBASE_CONFIG;
+if(C&&C.apiKey){
+ window.__fb=1;
+ const B="https://www.gstatic.com/firebasejs/10.14.1/";let P=null;
+ const boot=()=>P||(P=(async()=>{
+  const [a,f,au]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
+  const app=a.initializeApp(C),fs=f.getFirestore(app),auth=au.getAuth(app);
+  await auth.authStateReady();
+  return {f,fs,au,auth};
+ })());
+ const snap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:{fromCache:false}});
+ const db={doc:p=>({
+  get:async()=>{const {f,fs}=await boot();return snap(await f.getDoc(f.doc(fs,p)))},
+  set:async d=>{const {f,fs}=await boot();await f.setDoc(f.doc(fs,p),d)},
+  update:async d=>{const {f,fs}=await boot();await f.updateDoc(f.doc(fs,p),d)},
+  delete:async()=>{const {f,fs}=await boot();await f.deleteDoc(f.doc(fs,p))},
+  onSnapshot:(cb,er)=>{boot().then(({f,fs})=>f.onSnapshot(f.doc(fs,p),x=>cb(snap(x)),er||(()=>{})))}}),
+ collection:c=>({onSnapshot:(cb,er)=>{boot().then(({f,fs})=>f.onSnapshot(f.collection(fs,c),x=>cb({docs:x.docs.map(snap)}),er||(()=>{})))}})};
+ const user={canEdit:async()=>{const {auth}=await boot();return !!auth.currentUser},id:async()=>"fb",
+  login:async(e,p)=>{const {au,auth}=await boot();await au.signInWithEmailAndPassword(auth,e,p)},
+  logout:async()=>{const {au,auth}=await boot();await au.signOut(auth)}};
+ window.claude={use:async n=>({db,user}[n]||null)};
+ return;
+}
+window.__demo=1;
 const K="sb_db_",get=k=>{try{return JSON.parse(localStorage.getItem(K+k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
 const subs=[],fire=()=>subs.forEach(f=>f());
 const keys=c=>Object.keys(localStorage).filter(k=>k.startsWith(K+c+"/")).map(k=>k.slice(K.length));
@@ -158,7 +184,7 @@ function reportV(){
   if(!ty.value||!wh.value||!tx.value.trim()||!lv.value||!wt.value){msg.textContent="Vui lòng điền các mục có dấu *.";return}
   if(!db){msg.textContent="Chưa kết nối được máy chủ. Hãy thử lại sau.";return}
   try{const code="SNM-"+rnd(8),key=rnd(4)+"-"+rnd(4)+"-"+rnd(4);
-   await db.doc("cases/"+code).set({kh:await sha(code+key),type:ty.value,who:wh.value,when:wn.value,ctx:cx.value,text:tx.value.trim(),lvl:lv.value,want:wt.value,status:"new",ts:Date.now(),thread:[]});
+   await db.doc("cases/"+await sha(code+key)).set({code,type:ty.value,who:wh.value,when:wn.value,ctx:cx.value,text:tx.value.trim(),lvl:lv.value,want:wt.value,status:"new",ts:Date.now(),thread:[]});
    done={code,key};render()}catch(e){msg.textContent="Gửi chưa được. Bạn thử lại hoặc nhờ giáo viên/người lớn đáng tin cậy."}
  }
  return h("div",{},back(),h("div",{class:"panel"},h("h2",{},tt("rt")),h("p",{class:"mut"},tt("rd")),
@@ -171,7 +197,7 @@ function reportV(){
 }
 function lookupP(){
  const c=h("input",{placeholder:"SNM-...",value:look.code}),k=h("input",{type:"password",placeholder:"Khóa chỉ bạn biết",autocomplete:"off"});
- async function open(code,key){look.err="";try{const s=await db.doc("cases/"+code).get();if(!s.exists||s.data().kh!==await sha(code+key)){look.err="Mã hoặc khóa chưa đúng.";look.data=null}else{look.data=s.data();look.code=code;look.key=key}}catch(e){look.err="Chưa xem được, hãy thử lại."}render()}
+ async function open(code,key){look.err="";try{const id=await sha(code+key),s=await db.doc("cases/"+id).get();if(!s.exists){look.err="Mã hoặc khóa chưa đúng.";look.data=null}else{look.data=s.data();look.code=code;look.key=key;look.id=id}}catch(e){look.err="Chưa xem được, hãy thử lại."}render()}
  return h("div",{class:"panel"},h("h2",{},tt("xt")),h("p",{class:"mut"},tt("xd")),
   h("div",{class:"g2"},fld(tt("cl"),c),fld(tt("kl"),k)),h("div",{class:"note",style:"color:var(--warn)"},look.err),
   h("button",{class:"btn",onclick:()=>{if(!db){look.err="Chưa kết nối được máy chủ.";render();return}open(c.value.trim().toUpperCase(),k.value.trim().toUpperCase())}},tt("xb")),
@@ -182,7 +208,7 @@ function caseV(open){
  return h("div",{style:"margin-top:16px"},h("span",{class:"pill"},"Trạng thái: "+(ST[d.status]||d.status)),
   h("h3",{},"Nội dung bạn đã gửi"),h("div",{class:"mut",style:"white-space:pre-wrap"},d.text),h("h3",{},"Trao đổi"),
   h("div",{class:"msgs"},(d.thread||[]).length?d.thread.map(m=>h("div",{class:"m "+(m.f==="a"?"b":"u")},(m.f==="a"?"Người phụ trách: ":"Bạn: ")+m.t)):h("div",{class:"mut"},"Chưa có trao đổi nào.")),
-  ta,h("div",{class:"row"},h("button",{class:"btn",onclick:async()=>{const t=ta.value.trim();if(!t)return;try{const ref=db.doc("cases/"+look.code),x=(await ref.get()).data();x.thread=[...(x.thread||[]),{f:"u",t,ts:Date.now()}];await ref.set(x)}catch(e){}open(look.code,look.key)}},"Gửi thêm thông tin"),h("button",{class:"btn g",onclick:()=>open(look.code,look.key)},"Làm mới")));
+  ta,h("div",{class:"row"},h("button",{class:"btn",onclick:async()=>{const t=ta.value.trim();if(!t)return;try{const ref=db.doc("cases/"+look.id),x=(await ref.get()).data();await ref.update({thread:[...(x.thread||[]),{f:"u",t,ts:Date.now()}],upd:Date.now()})}catch(e){}open(look.code,look.key)}},"Gửi thêm thông tin"),h("button",{class:"btn g",onclick:()=>open(look.code,look.key)},"Làm mới")));
 }
 
 function buddyV(){
@@ -191,12 +217,15 @@ function buddyV(){
 }
 
 function adminV(){
+ if(!isAdmin&&window.__fb){const em=h("input",{type:"email",placeholder:"Email thầy/cô",autocomplete:"username"}),pw=h("input",{type:"password",placeholder:"Mật khẩu",autocomplete:"current-password"}),m=h("div",{class:"note",style:"color:var(--warn)"});
+  const go1=async()=>{m.textContent="";try{await user.login(em.value.trim(),pw.value);location.reload()}catch(e){m.textContent="Email hoặc mật khẩu chưa đúng."}};
+  return h("div",{},back(),h("div",{class:"panel"},h("h2",{},"Đăng nhập quản trị"),h("p",{class:"mut"},"Dành cho thầy cô được nhà trường cấp tài khoản."),em,pw,m,h("button",{class:"btn",onclick:go1},"Đăng nhập")))}
  if(!isAdmin&&window.__demo){const pw=h("input",{type:"password",placeholder:"Mật khẩu quản trị"}),m=h("div",{class:"note",style:"color:var(--warn)"}),has=localStorage.getItem("sb_pw");
   return h("div",{},back(),h("div",{class:"panel"},h("h2",{},has?"Đăng nhập quản trị":"Tạo mật khẩu quản trị"),h("p",{class:"mut"},has?"Nhập mật khẩu quản trị của thiết bị này.":"Lần đầu vào, hãy đặt một mật khẩu. Bạn sẽ dùng nó cho các lần sau trên thiết bị này."),pw,m,
    h("button",{class:"btn",onclick:async()=>{if(pw.value.length<4){m.textContent="Mật khẩu cần ít nhất 4 ký tự.";return}const x=await sha(pw.value);if(!has)localStorage.setItem("sb_pw",x);else if(has!==x){m.textContent="Mật khẩu chưa đúng.";return}sessionStorage.setItem("sb_adm","1");location.reload()}},has?"Đăng nhập":"Tạo và vào"))); }
  if(!isAdmin)return h("div",{},back(),h("div",{class:"panel"},h("h2",{},"Trang quản trị"),h("p",{class:"mut"},"Chỉ người có quyền chỉnh sửa trang này mới vào được. Hãy đăng nhập bằng tài khoản quản trị.")));
  const T=(k,l)=>h("button",{class:"chip"+(tab===k?" on":""),onclick:()=>{tab=k;render()}},l);
- return h("div",{},back(),h("h2",{},"Điều hành & quản trị"),
+ return h("div",{},back(),h("div",{class:"row",style:"justify-content:space-between"},h("h2",{},"Điều hành & quản trị"),window.__fb&&h("button",{class:"btn g",onclick:async()=>{await user.logout();location.reload()}},"Đăng xuất")),
   h("div",{class:"tabs"},T("overview","Tổng quan"),T("content","Nội dung"),T("ai","Trợ lý & hỗ trợ"),T("form","Form phản ánh"),T("texts","Mọi văn bản"),T("theme","Giao diện"),T("reports","Phản ánh ("+rep.length+")")),
   ({overview:adminOverview,content:adminContent,ai:adminAi,form:adminForm,texts:adminTexts,theme:adminTheme,reports:adminRep}[tab]||adminOverview)());
 }
@@ -243,7 +272,7 @@ function adminTheme(){
  return h("div",{class:"panel"},P.map(([k,l],i)=>field(l,e[i])),saveBtn(()=>({th:Object.fromEntries(P.map(([k],i)=>[k,e[i].value]))})),
   h("button",{class:"btn g",style:"margin-top:10px",onclick:async()=>{cfg.th={};applyTheme();try{await db.doc("config/app").set(cfg)}catch(x){}render()}},"Về màu gốc"));
 }
-async function cpatch(r,fn){const ref=db.doc("cases/"+r.code),d=(await ref.get()).data();fn(d);await ref.set(d)}
+async function cpatch(r,fn){const ref=db.doc("cases/"+r.id),d=(await ref.get()).data();fn(d);await ref.set(d)}
 function adminRep(){
  if(!rep.length)return h("div",{class:"panel"},"Chưa có phản ánh nào.");
  const L=rep.filter(r=>(fs==="all"||r.status===fs)&&(!fq||(r.code+r.text+r.type).toLowerCase().includes(fq.toLowerCase())));
@@ -259,7 +288,7 @@ function adminRep(){
    ta,h("div",{class:"row",style:"margin-top:6px"},
     h("button",{class:"btn",onclick:()=>{const t=ta.value.trim();if(t)cpatch(r,d=>{d.thread=[...(d.thread||[]),{f:"a",t,ts:Date.now()}];if(d.status==="new")d.status="doing"})}},"Gửi trả lời"),
     Object.keys(ST).map(s=>h("button",{class:"chip"+(r.status===s?" on":""),onclick:()=>cpatch(r,d=>{d.status=s})},ST[s])),
-    h("button",{class:"btn "+(delArm===r.code?"d":"g"),onclick:()=>{if(delArm===r.code){db.doc("cases/"+r.code).delete();delArm=null}else{delArm=r.code;render()}}},delArm===r.code?"Bấm lần nữa để xóa":"Xóa")));
+    h("button",{class:"btn "+(delArm===r.code?"d":"g"),onclick:()=>{if(delArm===r.code){db.doc("cases/"+r.id).delete();delArm=null}else{delArm=r.code;render()}}},delArm===r.code?"Bấm lần nữa để xóa":"Xóa")));
  }));
 }
 
@@ -277,7 +306,7 @@ render();
   isAdmin=(await user?.canEdit())??false;
   if(db){
    db.doc("config/app").onSnapshot(s=>{if(s.exists){cfg=merge(s.data());applyTheme();if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()}},()=>{});
-   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),code:d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&tab==="reports"&&!/TEXTAREA/.test(document.activeElement.tagName))render()},()=>{})}
+   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),id:d.id,code:d.data().code||d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&tab==="reports"&&!/TEXTAREA/.test(document.activeElement.tagName))render()},()=>{})}
   }
   render();
  }catch(e){}
