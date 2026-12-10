@@ -306,7 +306,7 @@ render();
   isAdmin=(await user?.canEdit())??false;
   if(db){
    db.doc("config/app").onSnapshot(s=>{if(s.exists){cfg=merge(s.data());applyTheme();if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()}},()=>{});
-   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),id:d.id,code:d.data().code||d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&tab==="reports"&&!/TEXTAREA/.test(document.activeElement.tagName))render()},()=>{})}
+   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),id:d.id,code:d.data().code||d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},()=>{})}
   }
   render();
  }catch(e){}
