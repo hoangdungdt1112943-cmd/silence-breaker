@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Silence Breaker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0f2237;--card:#1d3a56;--card2:#25496a;--tx:#f2f7fb;--mut:#a9bfd2;--ac:#8de8c6;--bd:#37597a;--warn:#ffb4a8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eaf2f8;--card:#fff;--card2:#dcebf5;--tx:#10283d;--mut:#4d6a82;--ac:#0b7a5b;--bd:#b9cfdf;--warn:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0f2237;--card:#1d3a56;--card2:#25496a;--tx:#f2f7fb;--mut:#a9bfd2;--ac:#8de8c6;--bd:#37597a;--warn:#ffb4a8}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 10% -5%,rgba(141,232,198,.22),transparent 45%),radial-gradient(circle at 100% 15%,rgba(108,140,255,.25),transparent 42%),radial-gradient(circle at 50% 110%,rgba(255,210,122,.12),transparent 40%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hero>div:first-child{flex:1 1 300px}.art{flex:0 1 250px;margin:0 auto}.art svg{width:100%;height:auto;display:block}.fl{animation:fl 4s ease-in-out infinite}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}.ico svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c0 .ico{background:linear-gradient(135deg,#ff8fa3,#ff5d8f)}.c1 .ico{background:linear-gradient(135deg,#6c8cff,#8f6cff)}.c2 .ico{background:linear-gradient(135deg,#2fd0a0,#1b9f86)}.c3 .ico{background:linear-gradient(135deg,#ffb454,#ff8a3d)}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.eye{color:var(--ac);font-size:12px;letter-spacing:.12em;font-weight:700}
+.pill{border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--mut)}
+h1{font-size:clamp(34px,9vw,54px);line-height:1.05;margin:18px 0 8px;font-weight:800;background:linear-gradient(90deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--ac);font-size:clamp(19px,5vw,26px);font-weight:700;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;padding:18px;border:1px solid var(--bd);color:var(--tx);text-align:left;font:inherit;cursor:pointer;display:block;width:100%;transition:transform .2s,box-shadow .2s;animation:up .5s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.28)}.c1{animation-delay:.08s}.c2{animation-delay:.16s}.c3{animation-delay:.24s}
+.card b{display:block;font-size:19px;margin:12px 0 2px}.card>span:last-child{color:var(--mut);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-top:12px}
+h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:14px 0 4px}
+.mut{color:var(--mut);font-size:14px}
+.emos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--card2);color:var(--tx);border:1px solid transparent;border-radius:99px;padding:8px 14px;font:inherit;cursor:pointer}
+.chip.on{border-color:var(--ac);color:var(--ac)}
+textarea,input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;margin:4px 0 10px}
+textarea{min-height:110px;resize:vertical}
+.btn{background:var(--ac);color:#06241a;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.d{background:var(--warn);color:#3a0904}
+.back{background:none;border:0;color:var(--ac);font:inherit;cursor:pointer;padding:0;margin:8px 0}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;margin:10px 0}
+.m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap}
+.m.u{background:var(--card2);align-self:flex-end}.m.b{background:var(--bg);border:1px solid var(--bd)}
+.crisis{border:1px solid var(--warn);border-radius:12px;padding:10px 14px;color:var(--warn);margin-top:12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.rep{border-top:1px solid var(--bd);padding:12px 0}.rep:first-child{border:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.g2{grid-template-columns:1fr}}.warn{border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}.w1{background:rgba(255,120,120,.12);border:1px solid rgba(255,120,120,.4);color:var(--warn)}.w2{background:rgba(255,200,100,.1);border:1px solid rgba(255,200,100,.35)}.code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--bg);border:1px dashed var(--ac);border-radius:12px;padding:10px 14px;margin:4px 0 10px;word-break:break-all}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ac);font-weight:600}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+(function(){if(window.claude)return;window.__demo=1;
+const K="sb_db_",get=k=>{try{return JSON.parse(localStorage.getItem(K+k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const subs=[],fire=()=>subs.forEach(f=>f());
+const keys=c=>Object.keys(localStorage).filter(k=>k.startsWith(K+c+"/")).map(k=>k.slice(K.length));
+const snap=(p,d)=>({id:p.split("/").pop(),exists:d!=null,data:()=>d,metadata:{fromCache:false}});
+const db={doc:p=>({get:async()=>snap(p,get(p)),set:async d=>{put(p,d);fire()},update:async d=>{put(p,{...get(p),...d});fire()},delete:async()=>{try{localStorage.removeItem(K+p)}catch(e){}fire()},onSnapshot:cb=>{const f=()=>cb(snap(p,get(p)));subs.push(f);f();return()=>{}}}),
+ collection:c=>({onSnapshot:cb=>{const f=()=>cb({docs:keys(c).map(k=>snap(k,get(k)))});subs.push(f);f();return()=>{}}})};
+const user={canEdit:async()=>{try{return sessionStorage.getItem("sb_adm")==="1"}catch(e){return false}},id:async()=>"local"};
+window.claude={use:async n=>({db,user}[n]||null)};
+})();
+</script>
+<script>
+const DEF={
+ badge:"Bản thử nghiệm KHKT",eye:"SPEAK UP / KHÔNG IM LẶNG",brand:"SILENCE BREAKER",
+ tag:"Không ai phải một mình đối diện với im lặng.",
+ sub:"Một không gian để hiểu bản thân, tìm kiếm sự hỗ trợ và hành động an toàn.",
+ cards:[{t:"Tâm sự",d:"Hãy viết điều bạn chưa từng nói."},{t:"Trò chuyện AI",d:"Trợ lý AI lắng nghe và gợi ý cách tìm hỗ trợ an toàn."},{t:"Gửi phản ánh",d:"Tìm kiếm sự hỗ trợ qua SAFE VOICE."},{t:"Bạn đồng hành",d:"Kết nối và sẻ chia một cách an toàn."}],
+ emos:"😔 Buồn,😰 Lo lắng,😠 Tức giận,😶 Trống rỗng,🙂 Ổn",
+ help:"Nếu bạn đang gặp nguy hiểm, hãy gọi 112. Tổng đài quốc gia bảo vệ trẻ em: 111 (miễn phí, 24/7).",
+ ai:"bắt nạt|đánh|chửi|cô lập|trấn lột => Mình rất tiếc bạn đang trải qua điều này. Đó không phải lỗi của bạn. Bạn có thể kể thêm, hoặc dùng mục Gửi phản ánh để được hỗ trợ.\nbuồn|khóc|mệt|chán => Cảm ơn bạn đã chia sẻ. Cảm xúc của bạn là thật và đáng được lắng nghe. Điều gì khiến bạn thấy như vậy nhất?\nsợ|lo|căng thẳng => Cảm giác đó nghe thật nặng nề. Thử hít sâu vài nhịp, rồi kể mình nghe chuyện gì đang làm bạn lo nhé.",
+ fallback:"Mình đang lắng nghe. Bạn kể thêm một chút được không? Nếu muốn nói với người thật, hãy xem mục Bạn đồng hành.",
+ buddies:"Thầy/cô tư vấn học đường|Nói chuyện với thầy cô phụ trách tâm lý tại trường|Gặp trực tiếp tại phòng tư vấn\nTổng đài 111|Bảo vệ trẻ em, miễn phí, 24/7|Gọi 111\nNgười thân tin cậy|Một người lớn bạn tin tưởng|Hãy nhắn: “Mình cần nói chuyện với bạn”"
+};
+const TD=[["rt","Phản ánh: tiêu đề","Gửi phản ánh và yêu cầu hỗ trợ"],["rd","Phản ánh: mô tả","Không yêu cầu họ tên. Vui lòng không ghi tên đầy đủ, số điện thoại, địa chỉ, tài khoản mạng xã hội hoặc thông tin nhận diện của bạn/người khác."],["rw1","Cảnh báo đỏ (nguy hiểm)","Nếu đang có nguy hiểm tức thời: Không chờ website phản hồi. Hãy đến nơi an toàn, báo ngay cho giáo viên/người lớn đáng tin cậy hoặc liên hệ dịch vụ khẩn cấp phù hợp."],["rw2","Cảnh báo vàng (riêng tư)","Thông tin riêng tư: Nội dung được lưu trực tuyến và chỉ người phụ trách được nhà trường cấp quyền mới có thể xem. Không có hệ thống trực tuyến nào bảo đảm ẩn danh tuyệt đối. Mã hồ sơ và khóa bí mật là của riêng bạn; ai có cả hai đều xem được trao đổi của hồ sơ đó."],["lt","Nhãn: Vấn đề","Vấn đề muốn chia sẻ"],["lw","Nhãn: Bạn là người","Bạn là người..."],["ln","Nhãn: Thời điểm","Thời điểm"],["lc","Nhãn: Bối cảnh","Bối cảnh"],["lx","Nhãn: Nội dung","Nội dung chia sẻ"],["ph","Gợi ý trong ô nội dung","Điều gì đã xảy ra? Bạn cảm thấy thế nào? Bạn mong muốn được hỗ trợ ra sao? Không ghi tên hoặc thông tin nhận diện."],["mx","Ghi chú dưới ô nội dung","Tối đa 5.000 ký tự."],["ll","Nhãn: Mức độ hỗ trợ","Mức độ hỗ trợ"],["lm","Nhãn: Mong muốn phản hồi","Mong muốn nhận tư vấn/phản hồi?"],["bs","Nút gửi","Gửi phản ánh"],["ok1","Gửi xong: tiêu đề","Đã gửi phản ánh"],["ok2","Gửi xong: nội dung","Hãy lưu lại mã hồ sơ và khóa bí mật bên dưới. Khóa chỉ hiện một lần và không thể khôi phục."],["cl","Nhãn: Mã hồ sơ","Mã hồ sơ"],["kl","Nhãn: Khóa bí mật","Khóa bí mật"],["xt","Trao đổi: tiêu đề","Trao đổi với người phụ trách"],["xd","Trao đổi: mô tả","Nhập mã hồ sơ và khóa bí mật được cấp sau khi gửi. Bạn có thể xem trạng thái, đọc tư vấn và gửi thêm thông tin."],["xb","Trao đổi: nút xem","Xem trao đổi"],["pt","Cam kết: tiêu đề","Cam kết hỗ trợ"],["pd","Cam kết: nội dung","Người phụ trách có thể lắng nghe, tư vấn, phối hợp với bộ phận phù hợp và ghi nhận các bước hỗ trợ. Website không tự động kết luận đúng sai; những biện pháp trực tiếp cần do người có trách nhiệm của nhà trường thực hiện theo quy trình đã được phê duyệt."],["ft","Chân trang","© Silence Breaker · Kênh chia sẻ và hỗ trợ an toàn"],["ca","Chữ link quản trị","Trang quản trị"],["bk","Nút quay lại","← Quay lại"],["cp","Tâm sự: gợi ý","Hãy viết điều bạn chưa từng nói..."],["ci","Trò chuyện: lời chào","Chào bạn, mình ở đây để lắng nghe. Bạn muốn kể gì hôm nay?"],["mh","Câu hỏi cảm xúc","♡ Hôm nay bạn cảm thấy thế nào?"],["ms","Gợi ý cảm xúc","Bạn có thể chọn một cảm xúc hoặc bỏ qua."],["mt","Lời cảm ơn khi chọn cảm xúc","Cảm ơn bạn đã chia sẻ. Cảm xúc nào cũng được phép tồn tại."],["an1","Ghi chú trò chuyện (khi dùng AI thật)","Đây là trợ lý AI (Claude), không phải người thật và không thay thế thầy cô hay người thân. Nếu đang nguy hiểm, hãy gọi 111 hoặc 112."],["an2","Ghi chú trò chuyện (khi AI tắt)","Đây là trợ lý trả lời theo từ khóa, không thay thế người thật."]];
+DEF.t=Object.fromEntries(TD.map(([k,,v])=>[k,v]));
+DEF.o={type:"Bắt nạt / bạo lực học đường\nBạo lực mạng\nQuấy rối / xâm hại\nVấn đề gia đình\nÁp lực học tập\nKhác",who:"Người bị ảnh hưởng\nNgười chứng kiến\nPhụ huynh\nGiáo viên\nKhác",when:"Chưa muốn chia sẻ\nHôm nay\nTuần này\nVài tuần trước\nĐã lâu",ctx:"Chưa muốn chia sẻ\nTrong lớp\nSân trường\nTrên mạng\nTrên đường\nTrong gia đình",lvl:"Cần được lắng nghe\nCần tư vấn\nCần can thiệp sớm\nKhẩn cấp",want:"Có, qua mã hồ sơ\nKhông cần phản hồi"};
+DEF.th={};DEF.aimode="on";DEF.sys="Bạn là trợ lý lắng nghe cho học sinh trên ứng dụng Silence Breaker (hỗ trợ khi bị bắt nạt, bạo lực, áp lực). Luôn trả lời bằng tiếng Việt, giọng ấm áp, tôn trọng, ngắn gọn (2 đến 4 câu), mỗi lần tối đa một câu hỏi mở. Công nhận cảm xúc, không phán xét, không chẩn đoán, không đổ lỗi cho em. Không hứa giữ bí mật tuyệt đối; khuyến khích nói với thầy cô hoặc người lớn đáng tin, và gợi ý mục Gửi phản ánh khi có bắt nạt, bạo lực hay xâm hại. Nếu có dấu hiệu nguy hiểm tức thời hoặc ý định tự hại, nhắc gọi 111 hoặc 112 và tìm người lớn ngay. Không hỏi tên, địa chỉ, số điện thoại hay thông tin nhận diện. Bạn là AI, không phải người thật; nói rõ nếu được hỏi.";
+const merge=d=>({...DEF,...d,t:{...DEF.t,...d.t},o:{...DEF.o,...d.o},th:{...DEF.th,...d.th}});
+const tt=k=>cfg.t[k];
+function applyTheme(){const r=document.documentElement.style,t=cfg.th||{};["ac","bg","card"].forEach(k=>{if(t[k])r.setProperty("--"+k,t[k]);else r.removeProperty("--"+k)});if(t.card)r.setProperty("--card2","color-mix(in srgb,"+t.card+",#fff 10%)");else r.removeProperty("--card2")}
+let cfg={...DEF},ai=null,busy=false,db=null,user=null,view=location.hash.slice(1)||"home",mood=null,chat=[],sent=false,rep=[],isAdmin=false,tab="overview",delArm=null,subbed=false,dbErr="";
+try{mood=localStorage.getItem("sb_mood")}catch(e){}
+const $=document.getElementById("app");
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(x==="class")e.className=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(x,v===true?"":v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c))});return e}
+function go(v){view=v;location.hash=v;render()}
+addEventListener("hashchange",()=>{view=location.hash.slice(1)||"home";render()});
+const back=()=>h("button",{class:"back",onclick:()=>go("home")},tt("bk"));
+const helpBox=()=>h("div",{class:"crisis"},cfg.help);
+function lines(s){return String(s||"").split("\n").map(x=>x.trim()).filter(Boolean)}
+
+const S=(s,c)=>{const e=document.createElement("span");e.className=c;e.innerHTML=s;return e};
+const IC=['<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M12 14.5s-3-1.8-3-3.9a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 2.1-3 3.9-3 3.9z"/>','<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.500 9.500l4.700-1.800z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>','<path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>','<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M17 14.200c2.400.3 4 2.200 4 4.800"/>'];
+const ico=i=>S('<svg viewBox="0 0 24 24">'+IC[i]+'</svg>','ico');
+const HERO='<svg viewBox="0 0 320 230" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8de8c6"/><stop offset="1" stop-color="#6c8cff"/></linearGradient></defs><circle cx="165" cy="115" r="92" fill="url(#hg)" opacity=".2"/><circle cx="165" cy="115" r="68" fill="none" stroke="url(#hg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="100 22 46 22"/><g class="fl"><path d="M100 138c8-26 36-44 72-40 14 2 22-6 30-16 2 12-2 22-12 28 2 24-20 46-54 44-22-1-34-8-36-16z" fill="#fff"/><path d="M150 102c4-34 40-58 84-50-22 6-36 22-40 50z" fill="url(#hg)"/><path d="M204 84l16 4-14 6z" fill="#ffc857"/><circle cx="198" cy="86" r="3" fill="#0f2237"/><path d="M104 140c-14 10-30 12-44 8 10 14 28 18 48 10z" fill="#fff" opacity=".85"/></g><circle cx="58" cy="58" r="8" fill="#8de8c6" opacity=".7"/><circle cx="276" cy="176" r="11" fill="#6c8cff" opacity=".6"/><circle cx="262" cy="34" r="5" fill="#ffc857"/><circle cx="40" cy="178" r="4" fill="#ff8fa3"/><circle cx="96" cy="20" r="3" fill="#fff" opacity=".8"/></svg>';
+function home(){
+ const ids=["confide","chat","report","buddy"],ic=[0,1,2,3].map(ico);
+ return h("div",{},
+  h("div",{class:"top"},h("span",{class:"eye"},cfg.eye),h("span",{class:"pill"},cfg.badge)),
+  h("div",{class:"hero"},h("div",{},h("h1",{},cfg.brand),h("p",{class:"tag"},cfg.tag),h("p",{class:"sub"},cfg.sub)),S(HERO,"art")),
+  h("div",{class:"grid"},cfg.cards.map((c,i)=>h("button",{class:"card c"+i,onclick:()=>go(ids[i])},ic[i],h("b",{},c.t),h("span",{},c.d)))),
+  h("div",{class:"panel"},h("h2",{},tt("mh")),h("div",{class:"mut"},tt("ms")),
+   h("div",{class:"emos"},cfg.emos.split(",").map(e=>e.trim()).filter(Boolean).map(e=>h("button",{class:"chip"+(mood===e?" on":""),onclick:()=>{mood=e;try{localStorage.setItem("sb_mood",e)}catch(x){}render()}},e))),
+   mood&&h("p",{class:"ok"},tt("mt")),
+   h("p",{class:"note"},"Lựa chọn này chỉ lưu trên thiết bị của bạn.")),
+  window.__demo&&h("div",{class:"warn w2"},"Bản chạy thử: phản ánh và cấu hình chỉ được lưu trong trình duyệt của thiết bị này, chưa phải hệ thống thật dùng chung."),
+  helpBox(),
+  h("p",{class:"note"},tt("ft")," · ",h("a",{href:"#admin",style:"color:var(--mut)"},tt("ca"))));
+}
+
+function confide(){
+ let list=[];try{list=JSON.parse(localStorage.getItem("sb_notes")||"[]")}catch(e){}
+ const ta=h("textarea",{placeholder:tt("cp")});
+ return h("div",{},back(),h("h2",{},cfg.cards[0].t),h("p",{class:"mut"},"Những gì bạn viết ở đây chỉ lưu trên thiết bị này. Không ai khác đọc được."),ta,
+  h("button",{class:"btn",onclick:()=>{if(!ta.value.trim())return;list.unshift({t:ta.value.trim(),d:new Date().toLocaleDateString("vi-VN")});try{localStorage.setItem("sb_notes",JSON.stringify(list))}catch(e){}render()}},"Lưu lại"),
+  list.map((n,i)=>h("div",{class:"panel"},h("div",{class:"mut"},n.d),h("div",{style:"white-space:pre-wrap"},n.t),
+   h("button",{class:"btn g",style:"margin-top:8px",onclick:()=>{list.splice(i,1);try{localStorage.setItem("sb_notes",JSON.stringify(list))}catch(e){}render()}},"Xóa"))),helpBox());
+}
+
+function reply(txt){
+ if(/tự tử|muốn chết|tự hại|không muốn sống/i.test(txt))return "Mình rất lo cho bạn và mình rất vui vì bạn đã nói ra. Bạn không phải một mình. Hãy gọi 111 hoặc 112 ngay, hoặc đến gần một người lớn bạn tin tưởng. Mình ở đây với bạn.";
+ for(const l of lines(cfg.ai)){const [k,r]=l.split("=>").map(x=>x.trim());if(k&&r&&new RegExp(k,"i").test(txt))return r}
+ return cfg.fallback;
+}
+function chatV(){
+ const inp=h("input",{placeholder:"Nhập tin nhắn...",onkeydown:e=>{if(e.key==="Enter")send()}});
+ async function send(){const t=inp.value.trim();if(!t||busy)return;
+  const m={t:"…"};chat.push({u:1,t},m);
+  if(/tự tử|muốn chết|tự hại|không muốn sống/i.test(t)||!ai||cfg.aimode==="off"){m.t=reply(t);render();return}
+  busy=true;render();
+  const el=$.querySelector(".msgs").lastChild;
+  const tr=chat.slice(-12,-2).map(x=>(x.u?"Học sinh: ":"Trợ lý: ")+x.t).join("\n");
+  try{const r=await ai(cfg.sys+"\n\nCuộc trò chuyện trước đó:\n"+tr+"\n\nTin nhắn mới của học sinh: "+t+"\n\nHãy trả lời tin nhắn mới.",{cache:false,modelTier:"quick",onText:({text})=>{m.t=text;if(el)el.textContent=text}});m.t=r.text||reply(t)}catch(e){m.t=reply(t)}
+  busy=false;render()}
+ const box=h("div",{class:"msgs"},chat.length?chat.map(m=>h("div",{class:"m "+(m.u?"u":"b")},m.t)):h("div",{class:"m b"},tt("ci")));
+ setTimeout(()=>{box.scrollTop=box.scrollHeight},0);
+ return h("div",{},back(),h("h2",{},cfg.cards[1].t),h("p",{class:"mut"},(ai&&cfg.aimode!=="off")?tt("an1"):tt("an2")),box,h("div",{class:"row"},h("div",{style:"flex:1;min-width:180px"},inp),h("button",{class:"btn",onclick:send},"Gửi")),helpBox());
+}
+
+let done=null,look={code:"",key:"",data:null,err:""};
+const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AL[x%32]).join("");
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const ST={new:"Đã nhận",doing:"Đang xử lý",done:"Đã hoàn tất"};
+const sel=(k,req)=>h("select",{},(req?[h("option",{value:""},"Chọn")]:[]).concat(lines(cfg.o[k]).map(x=>h("option",{value:x},x))));
+const fld=(l,el,req)=>h("label",{},h("b",{style:"font-size:13px"},l+(req?" *":"")),el);
+const cp=v=>{try{navigator.clipboard.writeText(v)}catch(e){}};
+function reportV(){
+ if(done)return h("div",{},back(),h("div",{class:"panel"},h("h2",{class:"ok"},tt("ok1")),h("p",{},tt("ok2")),
+  h("div",{class:"mut"},tt("cl")),h("div",{class:"code"},done.code),h("div",{class:"mut"},tt("kl")),h("div",{class:"code"},done.key),
+  h("div",{class:"row"},h("button",{class:"btn",onclick:()=>cp(tt("cl")+": "+done.code+"\n"+tt("kl")+": "+done.key)},"Sao chép"),h("button",{class:"btn g",onclick:()=>{done=null;render()}},"Tôi đã lưu, gửi thêm"))),lookupP(),helpBox());
+ const ty=sel("type",1),wh=sel("who",1),wn=sel("when"),cx=sel("ctx"),lv=sel("lvl",1),wt=sel("want",1);
+ const tx=h("textarea",{maxlength:5000,placeholder:tt("ph")}),msg=h("div",{class:"note",style:"color:var(--warn)"});
+ async function submit(){
+  if(!ty.value||!wh.value||!tx.value.trim()||!lv.value||!wt.value){msg.textContent="Vui lòng điền các mục có dấu *.";return}
+  if(!db){msg.textContent="Chưa kết nối được máy chủ. Hãy thử lại sau.";return}
+  try{const code="SNM-"+rnd(8),key=rnd(4)+"-"+rnd(4)+"-"+rnd(4);
+   await db.doc("cases/"+code).set({kh:await sha(code+key),type:ty.value,who:wh.value,when:wn.value,ctx:cx.value,text:tx.value.trim(),lvl:lv.value,want:wt.value,status:"new",ts:Date.now(),thread:[]});
+   done={code,key};render()}catch(e){msg.textContent="Gửi chưa được. Bạn thử lại hoặc nhờ giáo viên/người lớn đáng tin cậy."}
+ }
+ return h("div",{},back(),h("div",{class:"panel"},h("h2",{},tt("rt")),h("p",{class:"mut"},tt("rd")),
+  h("div",{class:"warn w1"},tt("rw1")),h("div",{class:"warn w2"},tt("rw2")),
+  h("div",{class:"g2"},fld(tt("lt"),ty,1),fld(tt("lw"),wh,1),fld(tt("ln"),wn),fld(tt("lc"),cx)),
+  fld(tt("lx"),tx,1),h("div",{class:"note"},tt("mx")),
+  h("div",{class:"g2",style:"margin-top:10px"},fld(tt("ll"),lv,1),fld(tt("lm"),wt,1)),msg,
+  h("button",{class:"btn",onclick:submit},tt("bs"))),
+  lookupP(),h("div",{class:"panel"},h("h2",{},tt("pt")),h("p",{},tt("pd"))),helpBox(),h("p",{class:"note"},tt("ft")));
+}
+function lookupP(){
+ const c=h("input",{placeholder:"SNM-...",value:look.code}),k=h("input",{type:"password",placeholder:"Khóa chỉ bạn biết",autocomplete:"off"});
+ async function open(code,key){look.err="";try{const s=await db.doc("cases/"+code).get();if(!s.exists||s.data().kh!==await sha(code+key)){look.err="Mã hoặc khóa chưa đúng.";look.data=null}else{look.data=s.data();look.code=code;look.key=key}}catch(e){look.err="Chưa xem được, hãy thử lại."}render()}
+ return h("div",{class:"panel"},h("h2",{},tt("xt")),h("p",{class:"mut"},tt("xd")),
+  h("div",{class:"g2"},fld(tt("cl"),c),fld(tt("kl"),k)),h("div",{class:"note",style:"color:var(--warn)"},look.err),
+  h("button",{class:"btn",onclick:()=>{if(!db){look.err="Chưa kết nối được máy chủ.";render();return}open(c.value.trim().toUpperCase(),k.value.trim().toUpperCase())}},tt("xb")),
+  look.data&&caseV(open));
+}
+function caseV(open){
+ const d=look.data,ta=h("textarea",{placeholder:"Viết thêm thông tin cho người phụ trách...",style:"min-height:80px"});
+ return h("div",{style:"margin-top:16px"},h("span",{class:"pill"},"Trạng thái: "+(ST[d.status]||d.status)),
+  h("h3",{},"Nội dung bạn đã gửi"),h("div",{class:"mut",style:"white-space:pre-wrap"},d.text),h("h3",{},"Trao đổi"),
+  h("div",{class:"msgs"},(d.thread||[]).length?d.thread.map(m=>h("div",{class:"m "+(m.f==="a"?"b":"u")},(m.f==="a"?"Người phụ trách: ":"Bạn: ")+m.t)):h("div",{class:"mut"},"Chưa có trao đổi nào.")),
+  ta,h("div",{class:"row"},h("button",{class:"btn",onclick:async()=>{const t=ta.value.trim();if(!t)return;try{const ref=db.doc("cases/"+look.code),x=(await ref.get()).data();x.thread=[...(x.thread||[]),{f:"u",t,ts:Date.now()}];await ref.set(x)}catch(e){}open(look.code,look.key)}},"Gửi thêm thông tin"),h("button",{class:"btn g",onclick:()=>open(look.code,look.key)},"Làm mới")));
+}
+
+function buddyV(){
+ return h("div",{},back(),h("h2",{},cfg.cards[3].t),h("p",{class:"mut"},"Những nơi và người bạn có thể tìm đến."),
+  lines(cfg.buddies).map(l=>{const [n,d,c]=l.split("|").map(x=>x.trim());return h("div",{class:"panel"},h("b",{},n),h("div",{class:"mut"},d||""),c&&h("div",{class:"ok"},c))}),helpBox());
+}
+
+function adminV(){
+ if(!isAdmin&&window.__demo){const pw=h("input",{type:"password",placeholder:"Mật khẩu quản trị"}),m=h("div",{class:"note",style:"color:var(--warn)"}),has=localStorage.getItem("sb_pw");
+  return h("div",{},back(),h("div",{class:"panel"},h("h2",{},has?"Đăng nhập quản trị":"Tạo mật khẩu quản trị"),h("p",{class:"mut"},has?"Nhập mật khẩu quản trị của thiết bị này.":"Lần đầu vào, hãy đặt một mật khẩu. Bạn sẽ dùng nó cho các lần sau trên thiết bị này."),pw,m,
+   h("button",{class:"btn",onclick:async()=>{if(pw.value.length<4){m.textContent="Mật khẩu cần ít nhất 4 ký tự.";return}const x=await sha(pw.value);if(!has)localStorage.setItem("sb_pw",x);else if(has!==x){m.textContent="Mật khẩu chưa đúng.";return}sessionStorage.setItem("sb_adm","1");location.reload()}},has?"Đăng nhập":"Tạo và vào"))); }
+ if(!isAdmin)return h("div",{},back(),h("div",{class:"panel"},h("h2",{},"Trang quản trị"),h("p",{class:"mut"},"Chỉ người có quyền chỉnh sửa trang này mới vào được. Hãy đăng nhập bằng tài khoản quản trị.")));
+ const T=(k,l)=>h("button",{class:"chip"+(tab===k?" on":""),onclick:()=>{tab=k;render()}},l);
+ return h("div",{},back(),h("h2",{},"Điều hành & quản trị"),
+  h("div",{class:"tabs"},T("overview","Tổng quan"),T("content","Nội dung"),T("ai","Trợ lý & hỗ trợ"),T("form","Form phản ánh"),T("texts","Mọi văn bản"),T("theme","Giao diện"),T("reports","Phản ánh ("+rep.length+")")),
+  ({overview:adminOverview,content:adminContent,ai:adminAi,form:adminForm,texts:adminTexts,theme:adminTheme,reports:adminRep}[tab]||adminOverview)());
+}
+function field(l,el){return h("label",{},h("span",{class:"mut"},l),el)}
+function saveBtn(read){const m=h("span",{class:"ok"});return h("div",{class:"row"},h("button",{class:"btn",onclick:async()=>{try{Object.assign(cfg,read());applyTheme();await db.doc("config/app").set(cfg);m.textContent="Đã lưu, ứng dụng đã cập nhật.";}catch(e){m.textContent="Lưu chưa được: "+(e&&e.code||"lỗi")}}},"Lưu thay đổi"),m)}
+function adminContent(){
+ const f={};const I=(k,l,v)=>{f[k]=h("input",{value:v});return field(l,f[k])};
+ const els=[I("badge","Nhãn góc trên",cfg.badge),I("eye","Dòng nhỏ",cfg.eye),I("brand","Tên ứng dụng",cfg.brand),I("tag","Khẩu hiệu",cfg.tag),I("sub","Mô tả",cfg.sub)];
+ const cs=cfg.cards.map((c,i)=>[h("input",{value:c.t}),h("input",{value:c.d})]);
+ const em=h("input",{value:cfg.emos});
+ return h("div",{class:"panel"},els,h("h3",{},"4 thẻ chức năng"),cs.map((p,i)=>h("div",{},field("Thẻ "+(i+1)+": tiêu đề",p[0]),field("Mô tả",p[1]))),field("Danh sách cảm xúc (ngăn bằng dấu phẩy)",em),
+  saveBtn(()=>({badge:f.badge.value,eye:f.eye.value,brand:f.brand.value,tag:f.tag.value,sub:f.sub.value,cards:cs.map(p=>({t:p[0].value,d:p[1].value})),emos:em.value})));
+}
+function adminAi(){
+ const am=h("select",{},[["on","Dùng AI thật (Claude)"],["off","Chỉ trả lời theo từ khóa"]].map(([v,l])=>h("option",{value:v,selected:cfg.aimode===v},l))),sp=h("textarea",{style:"min-height:170px"},cfg.sys),hp=h("textarea",{style:"min-height:70px"},cfg.help),ai=h("textarea",{style:"min-height:150px"},cfg.ai),fb=h("textarea",{style:"min-height:70px"},cfg.fallback),bd=h("textarea",{style:"min-height:150px"},cfg.buddies);
+ return h("div",{class:"panel"},field("Chế độ trợ lý trò chuyện",am),field("Hướng dẫn cho AI thật (system prompt)",sp),field("Lời nhắc khẩn cấp (hiện ở mọi màn hình)",hp),
+  field("Luật trả lời của trợ lý. Mỗi dòng: từ khóa1|từ khóa2 => câu trả lời",ai),field("Câu trả lời mặc định",fb),
+  field("Bạn đồng hành. Mỗi dòng: tên|mô tả|liên hệ",bd),
+  h("p",{class:"note"},"Các từ khóa nguy cơ cao (tự hại, muốn chết...) luôn được ứng dụng xử lý riêng và không thể tắt."),
+  saveBtn(()=>({aimode:am.value,sys:sp.value,help:hp.value,ai:ai.value,fallback:fb.value,buddies:bd.value})));
+}
+let fq="",fs="all";
+function adminOverview(){
+ const n=s=>rep.filter(r=>r.status===s).length,urg=rep.filter(r=>r.status!=="done"&&/Khẩn cấp|can thiệp/i.test(r.lvl));
+ const card=(v,l,c)=>h("div",{class:"panel",style:"margin:0;text-align:center"},h("div",{style:"font-size:32px;font-weight:800;color:"+(c||"var(--ac)")},String(v)),h("div",{class:"mut"},l));
+ const by={};rep.forEach(r=>by[r.type]=(by[r.type]||0)+1);const mx=Math.max(1,...Object.values(by));
+ return h("div",{},
+  h("div",{class:"grid",style:"grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"},card(rep.length,"Tổng hồ sơ"),card(n("new"),"Chờ xử lý","#ffb454"),card(n("doing"),"Đang xử lý","#6c8cff"),card(n("done"),"Đã hoàn tất"),card(urg.length,"Cần ưu tiên","var(--warn)")),
+  urg.length?h("div",{class:"panel"},h("h2",{style:"color:var(--warn)"},"Cần ưu tiên"),urg.map(r=>h("div",{class:"rep"},h("b",{},r.code)," · "+r.lvl+" · "+r.type,h("div",{class:"mut"},r.text.slice(0,120)),h("button",{class:"btn g",style:"margin-top:6px",onclick:()=>{tab="reports";fq=r.code;fs="all";render()}},"Mở hồ sơ")))):null,
+  h("div",{class:"panel"},h("h2",{},"Theo loại vấn đề"),Object.keys(by).length?Object.entries(by).map(([k,v])=>h("div",{style:"margin:8px 0"},h("div",{class:"mut"},k+" · "+v),h("div",{style:"height:10px;border-radius:6px;background:var(--bg)"},h("div",{style:"height:10px;border-radius:6px;background:linear-gradient(90deg,#8de8c6,#6c8cff);width:"+(v/mx*100)+"%"})))):h("div",{class:"mut"},"Chưa có dữ liệu.")));
+}
+function adminForm(){
+ const K=[["type","Danh sách: Vấn đề muốn chia sẻ"],["who","Danh sách: Bạn là người..."],["when","Danh sách: Thời điểm"],["ctx","Danh sách: Bối cảnh"],["lvl","Danh sách: Mức độ hỗ trợ"],["want","Danh sách: Mong muốn phản hồi"]];
+ const e=K.map(([k])=>h("textarea",{style:"min-height:110px"},cfg.o[k]));
+ return h("div",{class:"panel"},h("p",{class:"mut"},"Mỗi dòng là một lựa chọn trong ô chọn của form Gửi phản ánh."),K.map(([k,l],i)=>field(l,e[i])),saveBtn(()=>({o:Object.fromEntries(K.map(([k],i)=>[k,e[i].value]))})));
+}
+function adminTexts(){
+ const e=TD.map(([k])=>h("textarea",{style:"min-height:48px"},cfg.t[k]));
+ return h("div",{class:"panel"},h("p",{class:"mut"},"Sửa mọi dòng chữ trên trang. Để trống nếu muốn ẩn."),TD.map(([k,l],i)=>field(l,e[i])),saveBtn(()=>({t:Object.fromEntries(TD.map(([k],i)=>[k,e[i].value]))})));
+}
+function adminTheme(){
+ const P=[["ac","Màu nhấn","#8de8c6"],["bg","Màu nền","#0f2237"],["card","Màu thẻ","#1d3a56"]];
+ const e=P.map(([k,l,d])=>h("input",{type:"color",value:cfg.th[k]||d,style:"height:44px;padding:4px"}));
+ return h("div",{class:"panel"},P.map(([k,l],i)=>field(l,e[i])),saveBtn(()=>({th:Object.fromEntries(P.map(([k],i)=>[k,e[i].value]))})),
+  h("button",{class:"btn g",style:"margin-top:10px",onclick:async()=>{cfg.th={};applyTheme();try{await db.doc("config/app").set(cfg)}catch(x){}render()}},"Về màu gốc"));
+}
+async function cpatch(r,fn){const ref=db.doc("cases/"+r.code),d=(await ref.get()).data();fn(d);await ref.set(d)}
+function adminRep(){
+ if(!rep.length)return h("div",{class:"panel"},"Chưa có phản ánh nào.");
+ const L=rep.filter(r=>(fs==="all"||r.status===fs)&&(!fq||(r.code+r.text+r.type).toLowerCase().includes(fq.toLowerCase())));
+ const bar=h("div",{class:"row",style:"margin-bottom:8px"},h("input",{placeholder:"Tìm mã, nội dung...",value:fq,style:"flex:1;min-width:160px;margin:0",onchange:e=>{fq=e.target.value;render()}}),[["all","Tất cả"],...Object.entries(ST)].map(([k,l])=>h("button",{class:"chip"+(fs===k?" on":""),onclick:()=>{fs=k;render()}},l)));
+ return h("div",{class:"panel"},bar,L.length?null:h("div",{class:"mut"},"Không có hồ sơ phù hợp."),L.map(r=>{
+  const ta=h("textarea",{placeholder:"Trả lời người phản ánh...",style:"min-height:70px"});
+  return h("div",{class:"rep"},
+   h("div",{class:"mut"},r.code+" · "+new Date(r.ts).toLocaleString("vi-VN")),
+   h("div",{},h("b",{},r.type)," · "+r.who+" · "+r.lvl),
+   h("div",{class:"mut"},"Thời điểm: "+(r.when||"-")+" · Bối cảnh: "+(r.ctx||"-")+" · Phản hồi: "+r.want),
+   h("div",{style:"white-space:pre-wrap;margin:6px 0"},r.text),
+   (r.thread||[]).map(m=>h("div",{class:"m "+(m.f==="a"?"u":"b"),style:"max-width:100%;margin:4px 0"},(m.f==="a"?"Bạn: ":"Người phản ánh: ")+m.t)),
+   ta,h("div",{class:"row",style:"margin-top:6px"},
+    h("button",{class:"btn",onclick:()=>{const t=ta.value.trim();if(t)cpatch(r,d=>{d.thread=[...(d.thread||[]),{f:"a",t,ts:Date.now()}];if(d.status==="new")d.status="doing"})}},"Gửi trả lời"),
+    Object.keys(ST).map(s=>h("button",{class:"chip"+(r.status===s?" on":""),onclick:()=>cpatch(r,d=>{d.status=s})},ST[s])),
+    h("button",{class:"btn "+(delArm===r.code?"d":"g"),onclick:()=>{if(delArm===r.code){db.doc("cases/"+r.code).delete();delArm=null}else{delArm=r.code;render()}}},delArm===r.code?"Bấm lần nữa để xóa":"Xóa")));
+ }));
+}
+
+function render(){
+ const v={home,confide,chat:chatV,report:reportV,buddy:buddyV,admin:adminV}[view]||home;
+ $.replaceChildren(v());
+ if(view==="chat"){const i=$.querySelector("input");if(i)i.focus()}
+}
+render();
+
+(async()=>{
+ try{
+  try{ai=await claude.use("sample")}catch(e){}
+  user=await claude.use("user");db=await claude.use("db");
+  isAdmin=(await user?.canEdit())??false;
+  if(db){
+   db.doc("config/app").onSnapshot(s=>{if(s.exists){cfg=merge(s.data());applyTheme();if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()}},()=>{});
+   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),code:d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&tab==="reports"&&!/TEXTAREA/.test(document.activeElement.tagName))render()},()=>{})}
+  }
+  render();
+ }catch(e){}
+})();
+</script>
+</body>
+</html>
