@@ -299,18 +299,84 @@ function render(){
 }
 render();
 
+
 (async()=>{
- try{
-  try{ai=await claude.use("sample")}catch(e){}
-  user=await claude.use("user");db=await claude.use("db");
-  isAdmin=(await user?.canEdit())??false;
-  if(db){
-   db.doc("config/app").onSnapshot(s=>{if(s.exists){cfg=merge(s.data());applyTheme();if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()}},()=>{});
-   if(isAdmin&&!subbed){subbed=true;db.collection("cases").onSnapshot(s=>{rep=s.docs.map(d=>({...d.data(),id:d.id,code:d.data().code||d.id}));rep.sort((a,b)=>b.ts-a.ts);if(view==="admin"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},()=>{})}
+  try{
+    try{
+      ai=await claude.use("sample");
+    }catch(e){
+      console.error("AI INIT ERROR:",e);
+    }
+
+    user=await claude.use("user");
+    db=await claude.use("db");
+
+    isAdmin=(await user?.canEdit())??false;
+
+    console.log("FIREBASE STATUS:",!!db);
+    console.log("ADMIN STATUS:",isAdmin);
+
+    if(db){
+
+      // Theo dõi cấu hình website
+      db.doc("config/app").onSnapshot(
+        s=>{
+          if(s.exists){
+            cfg=merge(s.data());
+            applyTheme();
+
+            if(
+              !(document.activeElement &&
+              /INPUT|TEXTAREA/.test(document.activeElement.tagName))
+            ){
+              render();
+            }
+          }
+        },
+        e=>{
+          console.error("FIRESTORE CONFIG ERROR:",e);
+        }
+      );
+
+      // Theo dõi danh sách phản ánh
+      if(isAdmin && !subbed){
+        subbed=true;
+
+        db.collection("cases").onSnapshot(
+          s=>{
+            console.log("FIRESTORE CASES:",s.docs.length);
+
+            rep=s.docs.map(d=>({
+              ...d.data(),
+              id:d.id,
+              code:d.data().code||d.id
+            }));
+
+            rep.sort((a,b)=>(b.ts||0)-(a.ts||0));
+
+            if(
+              view==="admin" &&
+              !/INPUT|TEXTAREA|SELECT/.test(
+                document.activeElement.tagName
+              )
+            ){
+              render();
+            }
+          },
+          e=>{
+            console.error("FIRESTORE CASES ERROR:",e);
+          }
+        );
+      }
+    }
+
+    render();
+
+  }catch(e){
+    console.error("SILENCE BREAKER INIT ERROR:",e);
   }
-  render();
- }catch(e){}
 })();
+
 </script>
 </body>
 </html>
